@@ -32,6 +32,7 @@
     // Recommended Options
     "strict": true,
     "jsx": "react-jsx",
+    "jsxImportSource": "@kitajs/html",
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
@@ -43,6 +44,12 @@
     "outDir": "./dist",
     "esModuleInterop": true,
     "verbatimModuleSyntax": false,
-    "types": [ "node" ],
+    "plugins": [{
+        "name": "@kitajs/ts-html-plugin"
+    }],
+     "types": [
+        "node",
+        "@kitajs/html/htmx.d.ts"
+    ],
   }
 }

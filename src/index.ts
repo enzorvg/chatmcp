@@ -1,10 +1,12 @@
 import express, { Request, Response } from 'express';
+import { HomeView } from './views/home';
 
 const app = express();
 const port = process.env.PORT;
 
 app.get('/', (req: Request, res: Response) => {
-    res.send('Bonjour');
+    const pages = HomeView({title : "Bienvenue sur la page"})
+    res.send(pages);
 });
 
 app.get('/chat', (req: Request, res: Response) => {
