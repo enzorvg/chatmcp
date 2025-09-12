@@ -1,0 +1,22 @@
+import express, { Request, Response } from 'express';
+
+const app = express();
+const port = 7000;
+
+app.get('/', (req: Request, res: Response) => {
+    res.send('Bonjour');
+});
+
+app.get('/chat', (req: Request, res: Response) => {
+    const date = new Date;
+    const seconds = date.getSeconds();
+    const minutes = date.getMinutes();
+    const hours = date.getHours() + 2;
+
+    
+    res.send('Bonjour. Il est '+ hours +':'+ minutes+ ':'+ seconds +'.');
+});
+
+app.listen(port, () => {
+    console.log(`Serveur local démarré : http://localhost:${port}`);
+});

@@ -14,13 +14,15 @@ async function main() {
     let fin : boolean = false;
     while(fin == false)
     {
+
         const conv  = await readLine.question(COLOR_USER + " ER :" + COLOR_DEFAULT)
         if(conv == "")
         {
             fin = true
             process.exit()
         }
-        const answer = await chat.send(conv);
+        chat.addPrompt(conv);
+        const answer = await chat.fetchAnswer();
         console.log(COLOR_ANSWER+ " Hugo :" + answer);
     }
     

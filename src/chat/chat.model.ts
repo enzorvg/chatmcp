@@ -19,14 +19,20 @@ export class ChatModel {
     get id(): string {
     return this._chatId;
     }
-    async send(prompt: string): Promise<string> {
+    addPrompt(prompt: string): void {
         ChatModel.repository.addMessages(this._chatId,[{role : 'user', content: prompt }])
-        const { text , response } = await generateText({
+    }
+    private createGenerationConfig(): GenerationConfig {
+        return {
             model,
             messages: ChatModel.repository.find(this._chatId),
-        });
+        }
+    }
+    async fetchAnswer(): Promise<string> {
+        const { text , response } = await generateText(this.createGenerationConfig());
         ChatModel.repository.addMessages(this._chatId, response.messages)
     
         return text;
     }
+
 }
