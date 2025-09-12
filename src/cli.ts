@@ -18,6 +18,7 @@ async function main() {
         if(conv == "")
         {
             fin = true
+            process.exit()
         }
         const answer = await chat.send(conv);
         console.log(COLOR_ANSWER+ " Hugo :" + answer);
