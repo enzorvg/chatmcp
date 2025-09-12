@@ -1,9 +1,14 @@
-import express, { Request, Response } from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import { HomeView } from './views/home';
+import { ErrorPageView } from './views/error/error-page';
+
+
+
+
 
 const app = express();
 const port = process.env.PORT;
-
+app.use(express.static('public'));
 app.get('/', (req: Request, res: Response) => {
     const pages = HomeView({title : "Bienvenue sur la page"})
     res.send(pages);
@@ -17,6 +22,16 @@ app.get('/chat', (req: Request, res: Response) => {
 
     
     res.send('Bonjour. Il est '+ hours +':'+ minutes+ ':'+ seconds +'.');
+});
+
+
+app.get('/erreur' ,(req: Request, res: Response) => {
+    throw Error ("Probleme")
+});
+app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+    console.log(`ERREUR : ${err.message}`);
+    const pages = ErrorPageView();
+    res.send(pages);
 });
 
 app.listen(port, () => {
