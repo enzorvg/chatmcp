@@ -1,6 +1,7 @@
 import express, { NextFunction, Request, Response } from 'express';
 import { HomeView } from './views/home';
 import { ErrorPageView } from './views/error/error-page';
+import { chatController } from './chat/chat.controller';
 
 
 
@@ -14,16 +15,7 @@ app.get('/', (req: Request, res: Response) => {
     res.send(pages);
 });
 
-app.get('/chat', (req: Request, res: Response) => {
-    const date = new Date;
-    const seconds = date.getSeconds();
-    const minutes = date.getMinutes();
-    const hours = date.getHours() + 2;
-
-    
-    res.send('Bonjour. Il est '+ hours +':'+ minutes+ ':'+ seconds +'.');
-});
-
+app.get('/chat', chatController.chat);
 
 app.get('/time', (req: Request, res: Response) => {
     const date = new Date;
