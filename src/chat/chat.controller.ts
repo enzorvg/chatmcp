@@ -11,6 +11,7 @@ class ChatController {
     }
 
     public sendPrompt(req: Request, res: Response): void {
+        console.log(req.body)
         res.send("<p>coucou</p>");
     }
 }
