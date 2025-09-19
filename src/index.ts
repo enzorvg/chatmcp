@@ -1,21 +1,20 @@
 import express, { NextFunction, Request, Response } from 'express';
 import { HomeView } from './views/home';
 import { ErrorPageView } from './views/error/error-page';
-import { chatController } from './chat/chat.controller';
-
-
+import { chatRouter } from './chat/chat.router';
 
 
 
 const app = express();
 const port = process.env.PORT;
 app.use(express.static('public'));
+
 app.get('/', (req: Request, res: Response) => {
     const pages = HomeView({title : "Bienvenue sur la page"})
     res.send(pages);
 });
 
-app.get('/chat', chatController.chat);
+app.use("/chat", chatRouter);
 
 app.get('/time', (req: Request, res: Response) => {
     const date = new Date;
