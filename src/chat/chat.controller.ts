@@ -1,17 +1,20 @@
 import { Request, Response } from 'express';
+import { ChatView } from './views/chat';
+import { ChatModel } from './chat.model';
 
 
-export class ChatController {
-     public chat(req: Request, res: Response): void {
-        const date = new Date;
-        const seconds = date.getSeconds();
-        const minutes = date.getMinutes();
-        const hours = date.getHours() + 2;
+class ChatController {
+    public chat(req: Request, res: Response): void {
+        const chatModel = new ChatModel(); 
+        const id = chatModel.id;
+        res.send(ChatView({ id }));
+    }
 
-    
-        res.send('Bonjour. Il est '+ hours +':'+ minutes+ ':'+ seconds +'.');
+    public sendPrompt(req: Request, res: Response): void {
+        res.send("<p>coucou</p>");
     }
 }
 
-export const chatController :  ChatController  = new ChatController;
+export const chatController = new ChatController();
+
 
