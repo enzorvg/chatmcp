@@ -12,6 +12,11 @@ export function HomeView(props: { title: string }):JSX.Element {
         <body>
             <h1>{ props.title }</h1>
             <a href="/chat">Chatbot</a>
+            <div>
+            <button hx-get="/time">
+                    Heure            
+            </button>
+            </div>
         </body>
         </html>
     </>);

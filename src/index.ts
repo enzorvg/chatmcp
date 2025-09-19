@@ -25,6 +25,17 @@ app.get('/chat', (req: Request, res: Response) => {
 });
 
 
+app.get('/time', (req: Request, res: Response) => {
+    const date = new Date;
+    const seconds = date.getSeconds();
+    const minutes = date.getMinutes();
+    const hours = date.getHours() + 2;
+
+    
+    res.send( hours +':'+ minutes+ ':'+ seconds +'.');
+});
+
+
 app.get('/erreur' ,(req: Request, res: Response) => {
     throw Error ("Probleme")
 });
