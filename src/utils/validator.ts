@@ -1,5 +1,7 @@
-import { Request, Response, NextFunction, RequestHandler } from 'express';
+import { Request, Response, RequestHandler } from 'express';
+import { json } from 'stream/consumers';
 import { z } from 'zod';
+import { ZodError } from 'zod/v4';
 
 export function validateBody<T>(schema: z.Schema<T>): RequestHandler {
     return (req : Request, res : Response, next) => {
@@ -8,7 +10,8 @@ export function validateBody<T>(schema: z.Schema<T>): RequestHandler {
         schema.parse(req.body);
         next();
     } catch (error) {
-        throw error
+
+        throw new Error(JSON.parse((error as ZodError).message)[0].message)
     }
     }
 }

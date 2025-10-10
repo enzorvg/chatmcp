@@ -65,3 +65,14 @@ body {
 .p {
     color : white;
 }
+
+
+
+.error-dialog {
+  color: red;
+  padding: 1rem;
+  border: 1px solid red;
+  border-radius: 4px;
+  background: #ffeeee;
+}
+
