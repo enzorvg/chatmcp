@@ -1,7 +1,6 @@
 import { google } from '@ai-sdk/google';
 import { generateText, ModelMessage } from 'ai';
 import { ChatRepository } from './chat.repository';
-import { addAbortListener } from 'events';
 
 
 const MODEL_NAME = 'gemini-2.0-flash';
@@ -11,10 +10,17 @@ export class ChatModel {
     _chatId : string;
     static repository : ChatRepository<ModelMessage> = new ChatRepository;
 
-     constructor(){
-        this._chatId = ChatModel.repository.create([]);
-
-     }
+     constructor(chatId?: string) {
+        if (chatId) {
+            const existingChat = ChatModel.repository.find(chatId);
+            if (!existingChat) {
+                throw new Error("Conversation introuvable");
+            }
+            this._chatId = chatId;
+        } else {
+            this._chatId = ChatModel.repository.create([]);
+        }
+    }
 
     get id(): string {
     return this._chatId;
