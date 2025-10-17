@@ -1,4 +1,4 @@
-import express, { NextFunction, Request, Response } from 'express';
+import express, { Request, Response } from 'express';
 import { HomeView } from './views/home';
 import { ErrorPageView } from './views/error/error-page';
 import { chatRouter } from './chat/chat.router';
@@ -28,7 +28,7 @@ app.get('/time', (req: Request, res: Response) => {
 });
 
 
-app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+app.use((err: Error, req: Request, res: Response) => {
   console.error(`ERREUR : ${err.message}`);
   if (req.headers['hx-request']) {
     const pages = ErrorDialogView({title : 'Erreur', errordetail : err.message})

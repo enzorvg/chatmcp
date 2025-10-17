@@ -4,14 +4,16 @@ export function ChatItemView(props: { prompt: string; chatId: string }): JSX.Ele
       <article class="user-message">
         <p>{props.prompt}</p>
       </article>
-      <div
-        id={`response-${props.chatId}`}
-        hx-get={`/chat/query/${props.chatId}`}
-        hx-trigger="load"
-        hx-swap="innerHTML"
-      >
-        <p>Coucou</p>
-      </div>
+     <div
+      id={`response-${props.chatId}`}
+      hx-get={`/chat/query/${props.chatId}`}
+      hx-trigger="load"
+      hx-ext="render-markdown" 
+      hx-swap="beforeend"
+    >
+      <p>Coucou</p>
+    </div>
+
     </>
   );
 }
