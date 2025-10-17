@@ -5,7 +5,7 @@ import {
   ToolSet,
 } from 'ai';
 import mcpServers from '../../mcp-servers.json';
-
+import 'dotenv/config';
 
 const mcpServerSchema = z.object({
   name: z.string(),
@@ -25,29 +25,38 @@ export class MCPClients {
     return this._tools;
   }
 
-  public static async connectAll(): Promise<void> {
-    const servers: MCPServerConfig[] = z.array(mcpServerSchema).parse(mcpServers);
+ public static async connectAll(): Promise<void> {
+  const servers: MCPServerConfig[] = z.array(mcpServerSchema).parse(mcpServers);
 
-    for (const server of servers) {
-      try {
-        const transport = new StdioClientTransport({
-          command: server.command,
-          args: server.args
-        });
+  const basePath = process.env.MCP_SERVERS_PATH;
+  if (!basePath) {
+    throw new Error('MCP_SERVERS_PATH non définie.');
+  }
 
-        const client = await createMCPClient({ transport });
-        const tools = await client.tools();
+  for (const server of servers) {
+    try {
+      const resolvedArgs = server.args.map(arg =>
+        arg.replace('$MCP_SERVERS_PATH', basePath)
+      );
 
-        this._tools = { ...this._tools, ...tools };
-        this.clients.push(client);
+      const transport = new StdioClientTransport({
+        command: server.command,
+        args: resolvedArgs
+      });
 
-        console.log(`Connecté au serveur MCP : ${server.name}`);
-      } catch (error) {
-        console.error(`Échec de connexion au serveur MCP ${server.name} :`, error);
-        throw error;
-      }
+      const client = await createMCPClient({ transport });
+      const tools = await client.tools();
+
+      this._tools = { ...this._tools, ...tools };
+      this.clients.push(client);
+
+      console.log(`Connecté au serveur MCP : ${server.name}`);
+    } catch (error) {
+      console.error(`Échec de connexion au serveur MCP ${server.name} :`, error);
+      throw error;
     }
   }
+}
 
   public static async closeAll(): Promise<void> {
     for (const client of this.clients) {

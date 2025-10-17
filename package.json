@@ -15,7 +15,7 @@
   "devDependencies": {
     "@eslint/js": "^9.34.0",
     "@types/express": "^5.0.3",
-    "@types/node": "^24.3.1",
+    "@types/node": "^24.8.1",
     "eslint": "^9.34.0",
     "tsc-watch": "^7.1.1",
     "typescript": "^5.9.2",
@@ -27,6 +27,7 @@
     "@kitajs/ts-html-plugin": "^4.1.2",
     "ai": "^5.0.33",
     "bson": "^6.10.4",
+    "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "zod": "^3.25.76"
   }
