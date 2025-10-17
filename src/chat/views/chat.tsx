@@ -10,7 +10,7 @@ export function ChatView({ id, messages = [] }: ChatViewProps) {
     return (
         <>
             {'<!DOCTYPE html>'}
-            <html lang="fr">
+            <html lang="fr" data-theme="dark">
             <head>
                 <meta charset="utf-8"/>
                 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
@@ -26,7 +26,7 @@ export function ChatView({ id, messages = [] }: ChatViewProps) {
                 <script src="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/autosize-textarea.js" type="module"></script>
             </head>
             <body>
-            <div class="chat">
+            <div class="container">
                 <div id="chat">
                     <tag of="render-markdown">
                         <script type="text/markdown">
@@ -42,11 +42,14 @@ export function ChatView({ id, messages = [] }: ChatViewProps) {
                 
                 <div class="prompt">
                     <form>
-                        <textarea id="prompt" name="prompt"></textarea>
-                        <button id="send" 
+                            <textarea id="prompt" name="prompt" className="autosize-textarea"></textarea>                        
+                            <button id="send" 
                             hx-post={`/chat/send/${id}`} 
                             hx-swap="innerHTML" 
-                            hx-target="#chat">
+                            hx-target="#chat"
+                            hx-on="htmx:afterRequest: this.reset()"
+                             >
+                                
                             Envoyer
                         </button>
                         <h2>ID de la conversation : {id}</h2>

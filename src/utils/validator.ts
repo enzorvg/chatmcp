@@ -4,7 +4,6 @@ import { ZodError } from 'zod/v4';
 
 export function validateBody<T>(schema: z.Schema<T>): RequestHandler {
     return (req : Request, res : Response, next) => {
-    // eslint-disable-next-line no-useless-catch
     try {
         schema.parse(req.body);
         next();
@@ -17,7 +16,6 @@ export function validateBody<T>(schema: z.Schema<T>): RequestHandler {
 
 export function validateParams<T>(schema: z.Schema<T>): RequestHandler {
     return (req : Request, res : Response, next) => {
-    // eslint-disable-next-line no-useless-catch
     try {
         schema.parse(req.params);
         next();

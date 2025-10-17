@@ -41,9 +41,8 @@ public async query(req: Request, res: Response): Promise<void> {
     const id = req.params.id as string;
     const chatModel = new ChatModel(id)
     const answer = await chatModel.fetchAnswer();
-     const safeAnswer =
-            typeof answer === 'string' ? answer.replace(/\n/g, 'RENDER-MD-LF') : answer;
-
+    console.log(answer)
+     const safeAnswer = answer.replace(/\n/g, 'RENDER-MD-LF');
     res.send(safeAnswer);
 }
 

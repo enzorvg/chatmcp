@@ -5,13 +5,13 @@ export function ChatItemView(props: { prompt: string; chatId: string }): JSX.Ele
         <p>{props.prompt}</p>
       </article>
      <div
-      id={`response-${props.chatId}`}
       hx-get={`/chat/query/${props.chatId}`}
       hx-trigger="load"
       hx-ext="render-markdown" 
       hx-swap="beforeend"
+      hx-indicator="#spinner"       
+      hx-indicator-remove="afterend"
     >
-      <p>Coucou</p>
     </div>
 
     </>

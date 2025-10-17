@@ -9,6 +9,6 @@ const Prompt = z.object({
 
 export const chatRouter = express.Router();
 
-chatRouter.get('/:id?', chatController.chat);
+chatRouter.get('/{:id}', chatController.chat);
 chatRouter.post('/send/:id', urlencoded(), validateBody(Prompt) ,chatController.sendPrompt);
-
+chatRouter.get('/query/:id', chatController.query)

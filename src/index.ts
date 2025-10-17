@@ -28,11 +28,12 @@ app.get('/time', (req: Request, res: Response) => {
 });
 
 
-app.use((err: Error, req: Request, res: Response) => {
+app.use((err: Error, req: Request, res: Response, next: express.NextFunction) => {
   console.error(`ERREUR : ${err.message}`);
+  
   if (req.headers['hx-request']) {
-    const pages = ErrorDialogView({title : 'Erreur', errordetail : err.message})
-    res.send(pages)
+    const pages = ErrorDialogView({ title: 'Erreur', errordetail: err.message });
+    res.send(pages);
   } else {
     res.status(500).send(ErrorPageView());
   }
