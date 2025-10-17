@@ -11,6 +11,7 @@ export class ChatModel {
     _chatId: string;
     static repository: ChatRepository<ModelMessage> = new ChatRepository();
     private static _tools: ToolSet | null = null;
+    private static _osmServertools : ToolSet | null = null;
 
     constructor(chatId?: string) {
         if (chatId) {
@@ -34,7 +35,7 @@ export class ChatModel {
         ChatModel.repository.addMessages(this._chatId, [{ role: 'user', content: prompt }]);
     }
 
-     private async createGenerationConfig(toolCallNotification?: (toolName: string) => void) {
+    private async createGenerationConfig(toolCallNotification?: (toolName: string) => void) {
         if (!ChatModel._tools) {
             const transport = new StdioClientTransport({
                 command: 'node',
@@ -44,10 +45,24 @@ export class ChatModel {
             ChatModel._tools = await mcpClient.tools();
         }
 
+        if (!ChatModel._osmServertools) {
+            const transportOsm = new StdioClientTransport({
+                command: '/home/butinfo/bin/uvx',
+                args: ['osm-mcp-server'],
+            });
+            const osmClient = await createMCPClient({ transport: transportOsm });
+            ChatModel._osmServertools = await osmClient.tools();
+        }
+
+        const allTools: ToolSet = {
+            ...ChatModel._tools,
+            ...ChatModel._osmServertools,
+        };
+
         return {
             model,
             messages: ChatModel.repository.find(this._chatId),
-            tools: ChatModel._tools,
+            tools: allTools,
             stopWhen: stepCountIs(10),
 
             onStepFinish: (result: StepResult<ToolSet>) => {
