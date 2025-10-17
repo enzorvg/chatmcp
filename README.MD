@@ -1,0 +1,1 @@
+LANCER LE osm mcp server : DANGEROUSLY_OMIT_AUTH=true npx @modelcontextprotocol/inspector /home/butinfo/bin/uvx osm-mcp-server

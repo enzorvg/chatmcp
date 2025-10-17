@@ -1,8 +1,7 @@
 import { google } from '@ai-sdk/google';
 import { generateText, ModelMessage, stepCountIs, StepResult, ToolSet } from 'ai';
 import { ChatRepository } from './chat.repository';
-import { Experimental_StdioMCPTransport as StdioClientTransport } from 'ai/mcp-stdio';
-import { experimental_createMCPClient as createMCPClient } from 'ai';
+import { MCPClients } from '../services/mcp.clients';
 
 const MODEL_NAME = 'gemini-2.0-flash';
 const model = google(MODEL_NAME);
@@ -36,44 +35,21 @@ export class ChatModel {
     }
 
     private async createGenerationConfig(toolCallNotification?: (toolName: string) => void) {
-        if (!ChatModel._tools) {
-            const transport = new StdioClientTransport({
-                command: 'node',
-                args: ['/home/butinfo/mcp-servers/mcp-time/dist/server.js'],
-            });
-            const mcpClient = await createMCPClient({ transport });
-            ChatModel._tools = await mcpClient.tools();
-        }
-
-        if (!ChatModel._osmServertools) {
-            const transportOsm = new StdioClientTransport({
-                command: '/home/butinfo/bin/uvx',
-                args: ['osm-mcp-server'],
-            });
-            const osmClient = await createMCPClient({ transport: transportOsm });
-            ChatModel._osmServertools = await osmClient.tools();
-        }
-
-        const allTools: ToolSet = {
-            ...ChatModel._tools,
-            ...ChatModel._osmServertools,
-        };
-
+        console.dir(MCPClients.tools, {depth : null})
         return {
-            model,
-            messages: ChatModel.repository.find(this._chatId),
-            tools: allTools,
-            stopWhen: stepCountIs(10),
-
-            onStepFinish: (result: StepResult<ToolSet>) => {
-                if (toolCallNotification && result.dynamicToolCalls) {
-                    for (const toolCall of result.dynamicToolCalls) {
-                        toolCallNotification(toolCall.toolName);
+                model,
+                messages: ChatModel.repository.find(this._chatId),
+                tools: MCPClients.tools,
+                stopWhen: stepCountIs(10),
+                onStepFinish: (result: StepResult<ToolSet>) => {
+                            if (toolCallNotification && result.dynamicToolCalls) {
+                                for (const toolCall of result.dynamicToolCalls) {
+                                    toolCallNotification(toolCall.toolName);
+                                        }
+                            }
+                        },
                     }
-                }
             }
-        };
-    }
 
 
      async fetchAnswer(toolCallNotification?: (toolName: string) => void): Promise<string> {
@@ -83,5 +59,3 @@ export class ChatModel {
         return text;
     }
 }
-
-

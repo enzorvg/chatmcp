@@ -45,7 +45,7 @@ export function ChatView({ id, messages = [] }: ChatViewProps) {
                             <textarea id="prompt" name="prompt" className="autosize-textarea"></textarea>                        
                             <button id="send" 
                             hx-post={`/chat/send/${id}`} 
-                            hx-swap="innerHTML" 
+                            hx-swap="beforeend" 
                             hx-target="#chat"
                             hx-on="htmx:afterRequest: this.reset()"
                              >

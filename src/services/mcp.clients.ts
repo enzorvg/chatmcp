@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { Experimental_StdioMCPTransport as StdioClientTransport } from 'ai/mcp-stdio';
-import { experimental_createMCPClient as createMCPClient, ToolSet } from 'ai';
+import {
+  experimental_createMCPClient as createMCPClient,
+  ToolSet,
+} from 'ai';
 import mcpServers from '../../mcp-servers.json';
+
 
 const mcpServerSchema = z.object({
   name: z.string(),
@@ -10,23 +14,52 @@ const mcpServerSchema = z.object({
   args: z.array(z.string())
 });
 
-// Type inféré
 type MCPServerConfig = z.infer<typeof mcpServerSchema>;
+type LocalMCPClient = Awaited<ReturnType<typeof createMCPClient>>;
 
-const servers: MCPServerConfig[] = z.array(mcpServerSchema).parse(mcpServers);
+export class MCPClients {
+  private static clients: LocalMCPClient[] = [];
+  private static _tools: ToolSet = {};
 
-export async function initMCPClients(): Promise<Record<string, ToolSet>> {
-  const toolSets: Record<string, ToolSet> = {};
-
-  for (const server of servers) {
-    const transport = new StdioClientTransport({
-      command: server.command,
-      args: server.args
-    });
-
-    const client = await createMCPClient({ transport });
-    toolSets[server.name] = await client.tools();
+  public static get tools(): ToolSet {
+    return this._tools;
   }
 
-  return toolSets;
+  public static async connectAll(): Promise<void> {
+    const servers: MCPServerConfig[] = z.array(mcpServerSchema).parse(mcpServers);
+
+    for (const server of servers) {
+      try {
+        const transport = new StdioClientTransport({
+          command: server.command,
+          args: server.args
+        });
+
+        const client = await createMCPClient({ transport });
+        const tools = await client.tools();
+
+        this._tools = { ...this._tools, ...tools };
+        this.clients.push(client);
+
+        console.log(`Connecté au serveur MCP : ${server.name}`);
+      } catch (error) {
+        console.error(`Échec de connexion au serveur MCP ${server.name} :`, error);
+        throw error;
+      }
+    }
+  }
+
+  public static async closeAll(): Promise<void> {
+    for (const client of this.clients) {
+      try {
+        await client.close();
+      } catch (error) {
+        console.warn(' Erreur lors de la fermeture d un client MCP :', error);
+      }
+    }
+
+    this.clients = [];
+    this._tools = {};
+    console.log('Tous les clients MCP ont été fermés.');
+  }
 }

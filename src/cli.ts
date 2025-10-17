@@ -1,31 +1,45 @@
 import { ChatModel } from './chat/chat.model';
-import { createInterface } from "readline/promises";
+import { createInterface } from 'readline/promises';
+import { MCPClients } from './services/mcp.clients';
+
 const COLOR_ANSWER = '\x1b[96m';
 const COLOR_USER = '\x1b[92m';
-const COLOR_DEFAULT = '\x1b[0m'; // blanc par défaut
-    
+const COLOR_DEFAULT = '\x1b[0m';
+
 const readLine = createInterface({
-    input: process.stdin,
-    output: process.stdout
+  input: process.stdin,
+  output: process.stdout,
 });
 
 async function main() {
-    const chat = new ChatModel();
-    let fin : boolean = false;
-    while(fin == false)
-    {
+  await MCPClients.connectAll(); 
+  const chat = new ChatModel();
+  let fin = false;
 
-        const conv  = await readLine.question(COLOR_USER + " ER :" + COLOR_DEFAULT)
-        if(conv == "")
-        {
-            fin = true
-            process.exit()
-        }
-        chat.addPrompt(conv);
-        const answer = await chat.fetchAnswer();
-        console.log(COLOR_ANSWER+ " Hugo :" + answer);
+  try {
+    while (!fin) {
+      const conv = await readLine.question(COLOR_USER + ' ER : ' + COLOR_DEFAULT);
+
+      if (conv.trim() === '') {
+        fin = true;
+        break;
+      }
+
+      chat.addPrompt(conv);
+
+      const toolCallNotification = (toolName: string) => {
+        console.log(`\`\`\`\n Utilisation de l outil : ${toolName}\n\`\`\``);
+      };
+
+      const answer = await chat.fetchAnswer(toolCallNotification);
+      console.log(COLOR_ANSWER + ' Hugo : ' + answer + COLOR_DEFAULT);
     }
-    
+  } catch (error) {
+    console.error(' Erreur dans le chat CLI :', error);
+  } finally {
+    await MCPClients.closeAll();
+    readLine.close();
+  }
 }
 
 main();
