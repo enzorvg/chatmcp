@@ -28,21 +28,33 @@ class ChatController {
 }
 
 
-     public async sendPrompt(req: Request, res: Response): Promise<void> {
-    const id = req.params.id as string;
-    const { prompt } = req.body;
+    public async sendPrompt(req: Request, res: Response): Promise<void> {
+        const id = req.params.id as string;
+        const { prompt } = req.body;
 
-    const chatModel = new ChatModel(id);
-    chatModel.addPrompt(prompt);
-    res.send(ChatItemView({ prompt, chatId: id }));
-}
+        const chatModel = new ChatModel(id);
+        chatModel.addPrompt(prompt);
+
+        res.send(ChatItemView({ prompt, chatId: id }));
+    }
 
 public async query(req: Request, res: Response): Promise<void> {
     const id = req.params.id as string;
-    const chatModel = new ChatModel(id)
-    const answer = await chatModel.fetchAnswer();
-    console.log(answer)
-     const safeAnswer = answer.replace(/\n/g, 'RENDER-MD-LF');
+    const chatModel = new ChatModel(id);
+
+    let notifications = "";
+
+    const toolCallNotification = (toolName: string) => {
+        const notification = `\`\`\`Notification d'outil : ${toolName}\`\`\``;
+        notifications += notification + '\n';
+    };
+
+    const answer = await chatModel.fetchAnswer(toolCallNotification);
+
+    const response = notifications + '\n' + answer;
+
+    const safeAnswer = response.replace(/\n/g, 'RENDER-MD-LF');
+
     res.send(safeAnswer);
 }
 
