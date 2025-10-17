@@ -42,7 +42,11 @@ export function ChatView({ id, messages = [] }: ChatViewProps) {
                 
                 <div class="prompt">
                     <form>
-                            <textarea id="prompt" name="prompt" className="autosize-textarea"></textarea>                        
+                            <textarea id="prompt" name="prompt" className="autosize-textarea"></textarea>   
+                            <label>
+                            <input type="checkbox" name="useTools" checked/>
+                            Utiliser les outils MCP
+                            </label>
                             <button id="send" 
                             hx-post={`/chat/send/${id}`} 
                             hx-swap="beforeend" 

@@ -12,6 +12,8 @@ export class ChatModel {
     private static _tools: ToolSet | null = null;
     private static _osmServertools : ToolSet | null = null;
 
+    public useTools : boolean = true ;
+
     constructor(chatId?: string) {
         if (chatId) {
             const existingChat = ChatModel.repository.find(chatId);
@@ -34,22 +36,21 @@ export class ChatModel {
         ChatModel.repository.addMessages(this._chatId, [{ role: 'user', content: prompt }]);
     }
 
-    private async createGenerationConfig(toolCallNotification?: (toolName: string) => void) {
-        console.dir(MCPClients.tools, {depth : null})
-        return {
-                model,
-                messages: ChatModel.repository.find(this._chatId),
-                tools: MCPClients.tools,
-                stopWhen: stepCountIs(10),
-                onStepFinish: (result: StepResult<ToolSet>) => {
-                            if (toolCallNotification && result.dynamicToolCalls) {
-                                for (const toolCall of result.dynamicToolCalls) {
-                                    toolCallNotification(toolCall.toolName);
-                                        }
-                            }
-                        },
+   private async createGenerationConfig(toolCallNotification?: (toolName: string) => void) {
+    return {
+            model,
+            messages: ChatModel.repository.find(this._chatId),
+            tools: this.useTools ? MCPClients.tools : {},
+            stopWhen: stepCountIs(10),
+            onStepFinish: (result: StepResult<ToolSet>) => {
+                if (toolCallNotification && result.dynamicToolCalls) {
+                    for (const toolCall of result.dynamicToolCalls) {
+                        toolCallNotification(toolCall.toolName);
+                        }
                     }
+                },
             }
+    }
 
 
      async fetchAnswer(toolCallNotification?: (toolName: string) => void): Promise<string> {

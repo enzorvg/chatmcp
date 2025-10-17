@@ -30,17 +30,18 @@ class ChatController {
 
     public async sendPrompt(req: Request, res: Response): Promise<void> {
         const id = req.params.id as string;
-        const { prompt } = req.body;
+        const { prompt , useTools} = req.body;
 
         const chatModel = new ChatModel(id);
         chatModel.addPrompt(prompt);
 
-        res.send(ChatItemView({ prompt, chatId: id }));
+        res.send(ChatItemView({ prompt, useTools, chatId: id}));
     }
 
 public async query(req: Request, res: Response): Promise<void> {
     const id = req.params.id as string;
     const chatModel = new ChatModel(id);
+    const useTool = req.query.useTools;
 
     let notifications = "";
 
@@ -48,6 +49,10 @@ public async query(req: Request, res: Response): Promise<void> {
         const notification = `\`\`\`Notification d'outil : ${toolName}\`\`\``;
         notifications += notification + '\n';
     };
+
+    
+    console.log(useTool)
+    chatModel.useTools = useTool == "on";
 
     const answer = await chatModel.fetchAnswer(toolCallNotification);
 
