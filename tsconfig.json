@@ -37,6 +37,7 @@
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
     "skipLibCheck": true,
+    "resolveJsonModule": true,
     "target": "ES2024",
     "lib": ["ES2024"],
     "module": "nodenext",
