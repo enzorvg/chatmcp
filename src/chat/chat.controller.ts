@@ -8,6 +8,7 @@ class ChatController {
     public chat(req: Request, res: Response): void {
     const idParam = req.params.id;
     let chatModel: ChatModel;
+    
 
     try {
         if (idParam) {

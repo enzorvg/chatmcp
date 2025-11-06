@@ -7,6 +7,11 @@ class UserRepository {
     async findAll(): Promise<User[]> {
         return await this.collection.find().toArray();
     }
+
+    async findByUserName(userName: string): Promise<User | null> {
+        
+        return await this.collection.findOne({ userName });
+    }
 }
 
 export const userRepository = new UserRepository;

@@ -4,12 +4,25 @@ import { ErrorPageView } from './views/error/error-page';
 import { chatRouter } from './chat/chat.router';
 import { ErrorDialogView } from './views/error/error-dialog';
 import { MCPClients } from './services/mcp.clients';
+import { UserRouter } from './user/user.router';
+import session from 'express-session';
+import { connectionRequired } from './user/user.middleware';
+import { valkeyStore } from './services/valkey';
 
 
 
 const app = express();
+
+app.use(session({
+    secret: 'cc46091749e55f33fe4046b9c8855a13',
+    saveUninitialized: false,
+    resave: false,
+    store: valkeyStore
+}));
 const port = process.env.PORT;
 app.use(express.static('public'));
+
+
 
 
 
@@ -19,9 +32,11 @@ app.get('/', (req: Request, res: Response) => {
     res.send(pages);
 });
 
-app.use("/chat", chatRouter);
+app.use("/chat", connectionRequired, chatRouter);
 
-app.get('/time', (req: Request, res: Response) => {
+app.use('/user', UserRouter);
+
+app.get('/time', connectionRequired, (req: Request, res: Response) => {
     const date = new Date;
     const seconds = date.getSeconds();
     const minutes = date.getMinutes();
@@ -39,7 +54,7 @@ app.use((err: Error, req: Request, res: Response, next: express.NextFunction) =>
     const pages = ErrorDialogView({ title: 'Erreur', errordetail: err.message });
     res.send(pages);
   } else {
-    res.status(500).send(ErrorPageView());
+    res.send(ErrorPageView({ title: 'Erreur', errordetail: err.message }));
   }
 });
 

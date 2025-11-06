@@ -1,4 +1,6 @@
-export function ErrorPageView():JSX.Element {
+import { ErrorDialogView } from "./error-dialog";
+
+export function ErrorPageView(props: {title: string , errordetail: string}):JSX.Element {
     return (<>
         {'<!DOCTYPE html>'}
         <html lang="fr">
@@ -10,7 +12,7 @@ export function ErrorPageView():JSX.Element {
             <script type="text/javascript" src ="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/htmx.js" />
         </head>
         <body>
-            <h1>Oups la page rechercher n'existe pas !</h1>
+            <ErrorDialogView title={props.title} errordetail={props.errordetail}></ErrorDialogView>
         </body>
         </html>
     </>);
