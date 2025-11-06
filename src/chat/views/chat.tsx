@@ -1,31 +1,19 @@
 import { ModelMessage, TextPart } from "ai";
+import { BaseView } from "../../views/base";
+import { NavBar } from "../../views/navbar";
+import { User } from "../../user/user";
 
-// chat/views/chat.tsx
-interface ChatViewProps {
-    id: string;
-    messages?: ModelMessage[];
-}
 
-export function ChatView({ id, messages = [] }: ChatViewProps) {
+export function ChatView(props : { id: string , messages : ModelMessage[] , user: User }) {
     return (
-        <>
-            {'<!DOCTYPE html>'}
-            <html lang="fr" data-theme="dark">
-            <head>
-                <meta charset="utf-8"/>
-                <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
-                <link rel="stylesheet" href="/css/chat.css"></link>
-                <link rel="stylesheet" href="/css/pico.min.css"></link>
-                <script type="text/javascript" src="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/htmx.js"></script>
-                <link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/katex.min.css" rel="stylesheet"/>
-                <link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/default-dark.css"
-                media="(prefers-color-scheme: dark)" rel="stylesheet"/>
-                <link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/default-light.css"
-                media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet"/>
-                <script src="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/render-markdown.js" type="module"></script>
-                <script src="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/autosize-textarea.js" type="module"></script>
-            </head>
-            <body>
+        <BaseView title="ChatMCP" head={ <><link rel="stylesheet" href="/css/chat.css"></link><link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/katex.min.css" rel="stylesheet" /><link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/default-dark.css"
+            media="(prefers-color-scheme: dark)" rel="stylesheet" /><link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/default-light.css"
+                media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet" /><script src="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/render-markdown.js" type="module"></script><script src="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/autosize-textarea.js" type="module"></script></>}>
+                
+            <NavBar user={props.user}>
+                <h1>Accueil</h1>
+
+            </NavBar>
             <div class="container">
                 <div id="chat">
                     <tag of="render-markdown">
@@ -37,7 +25,7 @@ export function ChatView({ id, messages = [] }: ChatViewProps) {
                     </tag>
 
     
-                    <MessageItems messages={messages}/>
+                    <MessageItems messages={props.messages}/>
                 </div>
                 
                 <div class="prompt">
@@ -48,7 +36,7 @@ export function ChatView({ id, messages = [] }: ChatViewProps) {
                             Utiliser les outils MCP
                             </label>
                             <button id="send" 
-                            hx-post={`/chat/send/${id}`} 
+                            hx-post={`/chat/send/${props.id}`} 
                             hx-swap="beforeend" 
                             hx-target="#chat"
                             hx-on="htmx:afterRequest: this.reset()"
@@ -56,13 +44,12 @@ export function ChatView({ id, messages = [] }: ChatViewProps) {
                                 
                             Envoyer
                         </button>
-                        <h2>ID de la conversation : {id}</h2>
+                        <h2>ID de la conversation : {props.id}</h2>
                     </form>
                 </div>
             </div>
-            </body>
-            </html>
-        </>
+            
+        </BaseView>
     );
 }
 

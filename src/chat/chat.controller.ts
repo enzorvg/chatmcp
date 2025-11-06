@@ -2,12 +2,14 @@ import { Request, Response } from 'express';
 import { ChatView } from './views/chat';
 import { ChatModel } from './chat.model';
 import { ChatItemView } from './views/chat.items';
+import { userController } from '../user/user.controller';
 
 
 class ChatController {
     public chat(req: Request, res: Response): void {
     const idParam = req.params.id;
     let chatModel: ChatModel;
+    const user = userController.getUserFromSession(req);
     
 
     try {
@@ -19,12 +21,12 @@ class ChatController {
 
         const messages = chatModel.messages;
 
-        res.send(ChatView({ id: chatModel.id, messages }));
+        res.send(ChatView({ id: chatModel.id, messages, user }));
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
         const newChat = new ChatModel();
-        res.send(ChatView({ id: newChat.id, messages: [] }));
+        res.send(ChatView({ id: newChat.id, messages: [] , user}));
     }
 }
 

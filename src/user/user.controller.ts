@@ -4,6 +4,7 @@ import { userRepository } from "./user.repository";
 import bcrypt from "bcrypt";
 import { AllUserView } from "./view/allUser";
 import { LoginView } from "./view/login";
+import { ObjectId } from "bson";
 
 class UserController {
 
@@ -65,6 +66,17 @@ class UserController {
             res.clearCookie('connect.sid');
             res.redirect('/');
         });
+    }
+
+    public getUserFromSession(req: Request): User
+    {
+        const sessionUser = req.session?.user;
+        if (!sessionUser) {
+            throw new Error("Aucun utilisateur en session.");
+        }
+        sessionUser._id = new ObjectId(sessionUser._id)
+
+        return sessionUser
     }
 }
 

@@ -1,15 +1,8 @@
+import { BaseView } from "./base";
+
 export function HomeView(props: { title: string }):JSX.Element {
-    return (<>
-        {'<!DOCTYPE html>'}
-        <html lang="fr">
-        <head>
-            <meta charset="utf-8"/>
-            <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
-            <link rel="stylesheet" href="/css/pico.min.css"></link>
-            <script type="text/javascript" src ="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/htmx.js" />
-            <title>{ props.title }</title>
-        </head>
-        <body>
+    return (<BaseView title={props.title}>
+    
             <h1>{ props.title }</h1>
             <a href="/chat">Chatbot</a>
             <div>
@@ -17,7 +10,5 @@ export function HomeView(props: { title: string }):JSX.Element {
                     Heure            
             </button>
             </div>
-        </body>
-        </html>
-    </>);
+    </BaseView>);
 }

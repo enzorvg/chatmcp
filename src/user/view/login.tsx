@@ -1,14 +1,7 @@
+import { BaseView } from "../../views/base";
+
 export function LoginView():JSX.Element {
-    return (<>
-        {'<!DOCTYPE html>'}
-        <html lang="fr">
-        <head>
-            <meta charset="utf-8"/>
-            <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
-            <link rel="stylesheet" href="/css/pico.min.css"></link>
-            <script type="text/javascript" src ="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/htmx.js" />
-        </head>
-        <body>
+    return (<BaseView title="Login">
             <form action="/user/login" method="post">
             <ul>
                 <li>
@@ -25,9 +18,7 @@ export function LoginView():JSX.Element {
             </ul>
             </form>
            
-           </body>
-        </html>
-    </>);
+    </BaseView>);
 
 }
 
