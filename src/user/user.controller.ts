@@ -5,6 +5,7 @@ import bcrypt from "bcrypt";
 import { AllUserView } from "./view/allUser";
 import { LoginView } from "./view/login";
 import { ObjectId } from "bson";
+import { EmailDisplay, EmailEdit, ProfilePage, } from "./view/profile";
 
 class UserController {
 
@@ -68,7 +69,7 @@ class UserController {
         });
     }
 
-    public getUserFromSession(req: Request): User
+    public  getUserFromSession(req: Request): User
     {
         const sessionUser = req.session?.user;
         if (!sessionUser) {
@@ -78,6 +79,33 @@ class UserController {
 
         return sessionUser
     }
+
+    public profile(req: Request, res: Response) : void
+    {
+        const user = this.getUserFromSession(req);
+        res.send(ProfilePage({user}))
+    }
+
+     public editEmail(req: Request, res: Response): void {
+      const user = this.getUserFromSession(req);
+      res.send(EmailEdit({ user }));
+  }
+
+  public async updateEmail(req: Request, res: Response): Promise<void> {
+    let user = this.getUserFromSession(req);
+    const email = String(req.body.email ?? "").trim();
+
+    const result = await userRepository.updateEmail(user._id as ObjectId, email) ;
+    console.log(result)
+    if(result){
+        user = req.session.user = await userRepository.findByUserName(user.userName) as User
+    }
+    else{
+        throw new Error("Erreur update")
+    }
+         
+    res.send(EmailDisplay({user}));
+  }
 }
 
 export const userController =  new UserController();
