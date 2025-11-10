@@ -9,7 +9,7 @@ export function EmailDisplay(props: { user: User }): JSX.Element {
 
   return (
     <div id="email-display">
-      <span>{user.email}</span>
+      <span safe>{user.email}</span>
       {" "}
       <a 
       hx-get={`/user/editEmail`}
