@@ -1,45 +1,49 @@
 import { google } from '@ai-sdk/google';
-import { generateText, ModelMessage, stepCountIs, StepResult, ToolSet } from 'ai';
-import { ChatRepository } from './chat.repository';
+import { generateText, stepCountIs, StepResult, ToolSet } from 'ai';
+import { chatRepository } from './chat.repository';
 import { MCPClients } from '../services/mcp.clients';
+import { Chat } from './chat';
 
 const MODEL_NAME = 'gemini-2.0-flash';
 const model = google(MODEL_NAME);
 
 export class ChatModel {
     _chatId: string;
-    static repository: ChatRepository<ModelMessage> = new ChatRepository();
     private static _tools: ToolSet | null = null;
     private static _osmServertools : ToolSet | null = null;
 
     public useTools : boolean = true ;
 
-    constructor(chatId?: string) {
+
+    static async create(userId: string, chatId?: string): Promise<ChatModel> {
         if (chatId) {
-            const existingChat = ChatModel.repository.find(chatId);
+            const existingChat = chatRepository.find(chatId);
             if (!existingChat) throw new Error("Conversation introuvable");
-            this._chatId = chatId;
         } else {
-            this._chatId = ChatModel.repository.create([]);
-        }
+            chatId = await chatRepository.create(userId);
+        }        return new ChatModel(chatId);
+    }
+
+    private constructor(chatId: string) {
+        this._chatId = chatId;
     }
 
     get id(): string {
         return this._chatId;
     }
 
-    get messages(): ModelMessage[] {
-        return ChatModel.repository.find(this._chatId);
+    get chat(): Promise<Chat> {
+        return  chatRepository.find(this._chatId);
     }
 
-    addPrompt(prompt: string): void {
-        ChatModel.repository.addMessages(this._chatId, [{ role: 'user', content: prompt }]);
+    async addPrompt(prompt: string): Promise<void> {
+        await chatRepository.addMessages(this._chatId, [{ role: 'user', content: prompt }]);
     }
 
    private async createGenerationConfig(toolCallNotification?: (toolName: string) => void) {
     return {
             model,
-            messages: ChatModel.repository.find(this._chatId),
+            messages: (await chatRepository.find(this._chatId)).messages,
             tools: this.useTools ? MCPClients.tools : {},
             stopWhen: stepCountIs(10),
             onStepFinish: (result: StepResult<ToolSet>) => {
@@ -56,7 +60,7 @@ export class ChatModel {
      async fetchAnswer(toolCallNotification?: (toolName: string) => void): Promise<string> {
         const config = await this.createGenerationConfig(toolCallNotification);
         const { text, response } = await generateText(config);
-        ChatModel.repository.addMessages(this._chatId, response.messages);
+        await chatRepository.addMessages(this._chatId, response.messages);
         return text;
     }
 }

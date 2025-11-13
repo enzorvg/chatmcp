@@ -1,6 +1,9 @@
 import { ChatModel } from './chat/chat.model';
 import { createInterface } from 'readline/promises';
 import { MCPClients } from './services/mcp.clients';
+import { userRepository } from './user/user.repository';
+import { ok } from 'assert';
+import { idAsString } from './utils/id-as-string';
 
 const COLOR_ANSWER = '\x1b[96m';
 const COLOR_USER = '\x1b[92m';
@@ -13,7 +16,9 @@ const readLine = createInterface({
 
 async function main() {
   await MCPClients.connectAll(); 
-  const chat = new ChatModel();
+  const user = await userRepository.findByUserName('lisa')
+  ok(user)
+  const chat = await ChatModel.create(idAsString(user._id));;
   let fin = false;
 
   try {
