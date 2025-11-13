@@ -25,4 +25,4 @@ const userSchema = {
     }
 };
 
-new SchemaManager('users', userSchema).executeCommand(process.argv[2]).then(() => process.exit(0));
+new SchemaManager('users', userSchema).executeCommand(process.argv).then(() => process.exit(0));

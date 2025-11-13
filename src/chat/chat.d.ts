@@ -1,4 +1,6 @@
 // type extrait du SDK AI (fichier ai/dist/index.d.ts)
+import { ObjectId } from "mongodb";
+import {ModelMessage} from 'ai';
 
 type GenerationConfig = CallSettings & Prompt & {
     /**
@@ -32,4 +34,15 @@ type GenerationConfig = CallSettings & Prompt & {
      * Callback that is called at the end of a stream generation.
      */
     onFinish?: StreamTextOnFinishCallback<ToolSet>;
+}
+
+
+
+export interface Chat {
+  _id?: ObjectId;
+  userId: ObjectId;
+  title: string;
+  creationDate: Date;
+  lastModificationDate: Date;
+  messages: ModelMessage[];
 }

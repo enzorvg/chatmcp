@@ -1,0 +1,10 @@
+{
+    "userId": {"$oid": "000000000000000000000001"} ,
+    "title": "Conversation de test",
+    "creationDate": {"$date":"2025-11-13T09:00:00.000Z" },
+    "lastModificationDate": {"$date":"2025-11-13T09:00:00.000Z" },
+    "messages": [
+      { "role": "user", "content": "Bonjour" },
+      { "role": "assistant", "content": { "text": "Bonjour, que puis-je faire ?" } }
+    ]
+}

@@ -1,5 +1,7 @@
-import { Collection, Document, Filter, WithId } from "mongodb";
+import { Collection, Document, MongoServerError,Filter, WithId } from "mongodb";
 import { mongodb } from "../services/mongo";
+import { readFile } from "fs/promises";
+import { EJSON } from "bson";
 
 export class SchemaManager<T extends Document> {
     private collection: Collection<T>;
@@ -27,19 +29,40 @@ export class SchemaManager<T extends Document> {
         console.dir(options.validator, { depth: null });
     }
 
-    async executeCommand(command?: string): Promise<void> {
-        command = command ??'show-invalid-documents';
-
-        switch (command) {
+    async executeCommand(args: string[]): Promise<void> {
+        switch (args[2]) {
             case 'apply-schema':
                 await this.applyToCollection();
-            // eslint-disable-next-line no-fallthrough
+                // eslint-disable-next-line no-fallthrough
             case 'dump-schema':
                 return this.dumpFromCollection();
             case 'show-invalid-documents':
                 return this.showInvalidDocuments();
-            default:
-                console.error(`Commande inconnue : ${command}`);
+            case 'insert-document':
+                if (args.length < 4) { 
+                    console.log('Veuillez spécifier le fichier JSON contenant le document à insérer');
+                } else {
+                    try { 
+                        const data = await readFile(args[3], 'utf-8' );
+                        await this.collection.insertOne(EJSON.parse(data)); 
+                    } catch (error) { 
+                        if (error instanceof MongoServerError) { 
+                            const err = error as MongoServerError;
+                            console.error(err.errmsg); 
+                            console.dir(err.errorResponse.errInfo?.details, { depth: null }); 
+                        } else {
+                            console.error(error); 
+                        } 
+                    } 
+                } 
+                break;
+            default: console.log(`
+Opérations disponibles :
+    dump-schema             affiche le schéma de la collection
+    show-invalid-documents  affiche les documents invalides 
+    apply-schema            applique le schéma de la collection 
+    insert-document         insère un document contenu dans un fichier JSON. Le fichier doit être passé en
+                            paramètre. Exemple : node dist/user/user.schema.js insert-document user.json `);
         }
     }
 }
