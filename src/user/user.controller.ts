@@ -89,7 +89,7 @@ class UserController {
      public editEmail(req: Request, res: Response): void {
       const user = this.getUserFromSession(req);
       res.send(EmailEdit({ user }));
-  }
+    }
 
   public async updateEmail(req: Request, res: Response): Promise<void> {
     let user = this.getUserFromSession(req);

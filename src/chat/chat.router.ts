@@ -12,6 +12,8 @@ export const chatRouter = express.Router();
 
 chatRouter.use(connectionRequired);
 
+chatRouter.get('/new', chatController.newChat)
 chatRouter.get('/{:id}', chatController.chat);
 chatRouter.post('/send/:id', urlencoded(), validateBody(Prompt) ,chatController.sendPrompt);
 chatRouter.get('/query/:id', chatController.query)
+chatRouter.get('/:id/edit' ,chatController.editTitle)

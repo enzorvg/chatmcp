@@ -2,6 +2,7 @@ import { ModelMessage, TextPart } from "ai";
 import { BaseView } from "../../views/base";
 import { NavBar } from "../../views/navbar";
 import { User } from "../../user/user";
+import ChatTitleDisplay from "./chat-title";
 
 
 export function ChatView(props : { id: string , messages : ModelMessage[] , user: User }) {
@@ -10,21 +11,17 @@ export function ChatView(props : { id: string , messages : ModelMessage[] , user
             media="(prefers-color-scheme: dark)" rel="stylesheet" /><link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/default-light.css"
                 media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet" /><script src="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/render-markdown.js" type="module"></script><script src="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/autosize-textarea.js" type="module"></script></>}>
                 
-            <NavBar user={props.user}>
-                <h1>Accueil</h1>
-
+            <NavBar user={props.user}> 
+                <ChatTitleDisplay title="Nouvelle Conversation" id={props.id}></ChatTitleDisplay>
             </NavBar>
             <div class="container">
                 <div id="chat">
                     <tag of="render-markdown">
                         <script type="text/markdown">
                             # Bienvenue sur ChatMCP
-
                             Ce texte est rendu au format **Markdown**.
                         </script>
                     </tag>
-
-    
                     <MessageItems messages={props.messages}/>
                 </div>
                 

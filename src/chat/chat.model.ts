@@ -23,19 +23,15 @@ export class ChatModel {
             chatId = await chatRepository.create(userId);
         }        return new ChatModel(chatId);
     }
-
     private constructor(chatId: string) {
         this._chatId = chatId;
     }
-
     get id(): string {
         return this._chatId;
     }
-
     get chat(): Promise<Chat> {
         return  chatRepository.find(this._chatId);
     }
-
     async addPrompt(prompt: string): Promise<void> {
         await chatRepository.addMessages(this._chatId, [{ role: 'user', content: prompt }]);
     }
