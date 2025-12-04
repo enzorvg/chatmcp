@@ -10,7 +10,7 @@ export function LoginView():JSX.Element {
                 </li>
                 <li>
                 <label for="password">Mot de passe :</label>
-                <input type="text" id="password" name="password" />
+                <input type="password" id="password" name="password" />
                 </li>
                 <li>
                     <input type="submit" value="Envoyer le formulaire" />                

@@ -3,45 +3,45 @@ import { ObjectId } from 'bson'
 import { mongodb } from '../services/mongo';
 import { Chat } from './chat';
 import { ModelMessage } from 'ai';
-export class ChatRepository1<Message> {
-    // stockage des conversations, associées à un identifiant
-    private chats = new Map<string, Message[]>
+// export class ChatRepository1<Message> {
+//     // stockage des conversations, associées à un identifiant
+//     private chats = new Map<string, Message[]>
 
-    // ajoute une conversation au repository et retourne son identifiant
-    create(chat: Message[]): string {
+//     // ajoute une conversation au repository et retourne son identifiant
+//     create(chat: Message[]): string {
 
-        const numero = new ObjectId();
-        const id = numero.toHexString();
-        this.chats.set(id, chat)
-        return id;
+//         const numero = new ObjectId();
+//         const id = numero.toHexString();
+//         this.chats.set(id, chat)
+//         return id;
 
-    }
+//     }
     
-    // retourne vrai si une conversation existe, faux sinon
-    exists(chatId: string): boolean {
-        if (this.chats.has(chatId))
-            return true;
-        return false;
-    }
+//     // retourne vrai si une conversation existe, faux sinon
+//     exists(chatId: string): boolean {
+//         if (this.chats.has(chatId))
+//             return true;
+//         return false;
+//     }
     
-    // retourne la conversation associée à l'identifiant
-    // lance une erreur si la conversation n'existe pas
-    find(chatId: string): Message[] {
-        if(!this.exists(chatId))
-            throw new Error('chatId invalide : ' + chatId)
-        return this.chats.get(chatId) as Message[];
-    }
+//     // retourne la conversation associée à l'identifiant
+//     // lance une erreur si la conversation n'existe pas
+//     find(chatId: string): Message[] {
+//         if(!this.exists(chatId))
+//             throw new Error('chatId invalide : ' + chatId)
+//         return this.chats.get(chatId) as Message[];
+//     }
 
-    // ajoute des messages à la conversation associée à l'identifiant
-    // lance une erreur si la conversation n'existe pas
-    addMessages(chatId: string, chat: Message[]): void { 
+//     // ajoute des messages à la conversation associée à l'identifiant
+//     // lance une erreur si la conversation n'existe pas
+//     addMessages(chatId: string, chat: Message[]): void { 
 
-        const message : Message[] = this.find(chatId);
-        message.push(...chat);
-        this.chats.set(chatId,message)
+//         const message : Message[] = this.find(chatId);
+//         message.push(...chat);
+//         this.chats.set(chatId,message)
 
-    }
-}
+//     }
+// }
 
 class ChatRepository {
     private readonly collection = mongodb.collection<Chat>('chats');
@@ -103,6 +103,29 @@ class ChatRepository {
             throw new Error("Conversation introuvable.");
         }
     }
+
+    async updateTitle(ChatId: string, title: string): Promise<boolean> {
+        const _id = new ObjectId(ChatId);
+        const result = await this.collection.updateOne(
+            { _id: _id },
+            { $set: { title } }
+        )
+        console.log("result")
+        return result.modifiedCount == 1;
+        
+    }
+
+    async getChatbyUser(user: ObjectId, chatId: string): Promise<boolean>{
+        const _id = new ObjectId(chatId)
+        console.log(user, _id)
+        const chat = await this.collection.findOne({
+        _id: _id,
+        userId: user
+        });
+        return chat !== null;
+    }
+
+
 }
 
 export const chatRepository = new ChatRepository();

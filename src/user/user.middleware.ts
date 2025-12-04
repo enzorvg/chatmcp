@@ -19,7 +19,6 @@ export function validateBody<T>(schema: z.Schema<T>): RequestHandler {
         next();
     } catch (error) {
       throw new Error((error as ZodError).message)
-        // throw new Error(JSON.parse((error as ZodError).message)[0].message)
     }
     }
 }

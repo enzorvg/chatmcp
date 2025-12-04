@@ -4,8 +4,8 @@ import { ChatModel } from './chat.model';
 import { ChatItemView } from './views/chat.items';
 import { userController } from '../user/user.controller';
 import { idAsString } from '../utils/id-as-string';
-import { ChatTitleEdit } from './views/chat-title';
-
+import { ChatDisplay, ChatTitleEdit } from './views/chat-title';
+import { chatRepository } from './chat.repository';
 
 class ChatController {
 
@@ -66,6 +66,23 @@ class ChatController {
         const id = req.params.id
         const title = (req.query.title as string) ?? "";
         res.send(ChatTitleEdit({ id , title }));
+    }
+
+
+    public async updateTitle(req: Request, res: Response): Promise<void> {
+        const id = req.params.id
+        let title = (req.body.title as string) ?? "";
+        const result = await chatRepository.updateTitle(id, title);
+        if(result)
+        {
+            const conv = await chatRepository.find(id)
+            title = conv.title
+        }
+        else{
+            throw new Error("Erreur update")
+        }
+             
+        res.send(ChatDisplay({id , title}));
     }
 
 
