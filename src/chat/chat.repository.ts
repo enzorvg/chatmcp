@@ -3,6 +3,7 @@ import { ObjectId } from 'bson'
 import { mongodb } from '../services/mongo';
 import { Chat } from './chat';
 import { ModelMessage } from 'ai';
+import { valkey } from '../services/valkey';
 // export class ChatRepository1<Message> {
 //     // stockage des conversations, associées à un identifiant
 //     private chats = new Map<string, Message[]>
@@ -65,12 +66,14 @@ class ChatRepository {
         };
 
         await this.collection.insertOne(chat);
+        await writeToCache(chat)
         return _id.toHexString();
     }
 
     async exists(chatId: string): Promise<boolean> {
         const _id = new ObjectId(chatId);
         const doc = await this.collection.findOne({ _id }, { projection: { _id: 1 } });
+        await readFromCache(chatId)
         return !!doc;
     }
 
@@ -80,6 +83,7 @@ class ChatRepository {
         if (!doc) {
             throw new Error("Conversation introuvable.");
         }
+        await readFromCache(chatId)
         return doc as Chat;
     }
 
@@ -90,6 +94,7 @@ class ChatRepository {
 
         const _id = new ObjectId(chatId);
         const now = new Date();
+        
 
         const result = await this.collection.updateOne(
             { _id },
@@ -102,6 +107,8 @@ class ChatRepository {
         if (result.matchedCount === 0) {
             throw new Error("Conversation introuvable.");
         }
+        const chat = await this.find(chatId)
+        await writeToCache(chat)
     }
 
     async updateTitle(ChatId: string, title: string): Promise<boolean> {
@@ -110,7 +117,8 @@ class ChatRepository {
             { _id: _id },
             { $set: { title } }
         )
-        console.log("result")
+        const chat = await this.find(ChatId)
+        await writeToCache(chat)
         return result.modifiedCount == 1;
         
     }
@@ -122,11 +130,43 @@ class ChatRepository {
         _id: _id,
         userId: user
         });
+        await readFromCache(chatId)
         return chat !== null;
     }
 
+     
+
 
 }
+async function  writeToCache(chat: Chat): Promise<void> {
+        if(!chat || !chat._id)
+        {
+            throw  new Error("Chat Error");
+            return;
+        }
+        const key = `chat:${chat._id.toString()}`;
+        console.log(`Écriture dans le cache pour le chatId : ${chat._id}`);
+        await valkey.set(key, JSON.stringify(chat))
+
+    }
+
+async function readFromCache(chatId: string): Promise<Chat | undefined> {
+    const key = `chat:${chatId}`;
+    const cached = await valkey.get(key);
+
+    if (!cached) {
+        return undefined;
+    }
+    console.log(`Utilisation des données mises en cache pour le chatId : ${chatId}`);
+    const chat = JSON.parse(cached, (prop, value) => {
+        if (prop === "creationDate" || prop === "lastModificationDate") {
+            return new Date(value);
+        }
+        return value;
+    });
+    return chat as Chat;
+}
+
 
 export const chatRepository = new ChatRepository();
 
