@@ -4,7 +4,7 @@ import { chatRepository } from './chat.repository';
 import { MCPClients } from '../services/mcp.clients';
 import { Chat } from './chat';
 
-const MODEL_NAME = 'gemini-2.0-flash';
+const MODEL_NAME = 'gemini-2.5-flash';
 const model = google(MODEL_NAME);
 
 export class ChatModel {

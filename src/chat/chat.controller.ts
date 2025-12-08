@@ -6,6 +6,8 @@ import { userController } from '../user/user.controller';
 import { idAsString } from '../utils/id-as-string';
 import { ChatDisplay, ChatTitleEdit } from './views/chat-title';
 import { chatRepository } from './chat.repository';
+import { ChatListPage } from './views/chat-list-page';
+import { ChatInfo } from './chat';
 
 class ChatController {
 
@@ -87,10 +89,10 @@ class ChatController {
 
     public async list(req: Request, res: Response): Promise<void> {
         const user = userController.getUserFromSession(req);
-        const list = await chatRepository.aggregateByUserId(idAsString(user._id))
-        console.log(list)
+        const chatInfos: ChatInfo[] = await chatRepository.aggregateByUserId(idAsString(user._id));
+        console.log(chatInfos)
 
-        res.json(list);
+        res.send(ChatListPage({user,chatInfos}));
     }
 }
 

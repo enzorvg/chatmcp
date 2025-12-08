@@ -197,8 +197,6 @@ async function readFromCache(chatId: string): Promise<Chat | undefined> {
 
 export const chatRepository = new ChatRepository();
 
-// une fois que tous les tests passeront, vous mettrez en commentaire l'ensemble du code ci-dessous
-
 // async function tests() {
 //     await ChatRepository.clear();
     

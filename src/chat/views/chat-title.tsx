@@ -4,13 +4,13 @@ export function ChatDisplay(props:  {title: string, id: string  }): JSX.Element 
 
 
   return (
-    <div id="title-display">
+    <div>
       <span safe>{title}</span>
       {" "}
       <a 
       hx-get={`/chat/${idChat}/editTitle?title=${title}`}
       hx-swap="outerHTML"
-      hx-target="#title-display"
+      hx-target="closest div"
       title="Éditer le titre"
       aria-label="Éditer le titre" ><i class="fa-solid fa-pen-to-square"></i>
       </a>
@@ -27,8 +27,10 @@ export function ChatTitleEdit(props: {id: string , title: string  }): JSX.Elemen
     hx-post={`/chat/${idChat}/editTitle`}
     hx-swap= "outerHTML"
     >
+      <fieldset  class="grid">
       <input type="text" name="title" value={title} />
       <button type="submit">Enregistrer</button>
+      </fieldset>
     </form>
   );
 }

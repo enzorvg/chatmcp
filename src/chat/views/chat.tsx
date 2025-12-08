@@ -7,6 +7,7 @@ import ChatTitleDisplay from "./chat-title";
 
 export function ChatView(props : { id: string , messages : ModelMessage[] , user: User }) {
     return (
+        <div class="chat-page">
         <BaseView title="ChatMCP" head={ <><link rel="stylesheet" href="/css/chat.css"></link><link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/katex.min.css" rel="stylesheet" /><link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/default-dark.css"
             media="(prefers-color-scheme: dark)" rel="stylesheet" /><link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/default-light.css"
                 media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet" /><script src="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/render-markdown.js" type="module"></script><script src="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/autosize-textarea.js" type="module"></script></>}>
@@ -14,20 +15,20 @@ export function ChatView(props : { id: string , messages : ModelMessage[] , user
             <NavBar user={props.user}> 
                 <ChatTitleDisplay title="Nouvelle Conversation" id={props.id}></ChatTitleDisplay>
             </NavBar>
-            <div class="container">
+            <div class="chat-container">
                 <div id="chat">
                     <tag of="render-markdown">
                         <script type="text/markdown">
                             # Bienvenue sur ChatMCP
                             Ce texte est rendu au format **Markdown**.
                         </script>
-                    </tag>
                     <MessageItems messages={props.messages}/>
+                    </tag>
                 </div>
                 
                 <div class="prompt">
                     <form>
-                            <textarea id="prompt" name="prompt" className="autosize-textarea"></textarea>   
+                            <textarea id="prompt" name="prompt"  class="autosize-textarea"></textarea>   
                             <label>
                             <input type="checkbox" name="useTools" checked/>
                             Utiliser les outils MCP
@@ -45,8 +46,9 @@ export function ChatView(props : { id: string , messages : ModelMessage[] , user
                     </form>
                 </div>
             </div>
-            
+  
         </BaseView>
+        </div>
     );
 }
 
@@ -57,7 +59,7 @@ function MessageItem(props: { message: ModelMessage }): JSX.Element {
     if(props.message.role == "user") {
         return (<>
         <article>
-                {props.message.content.toString()}
+                <p>{props.message.content.toString()}</p>
             </article>
         </>)
     }else {
