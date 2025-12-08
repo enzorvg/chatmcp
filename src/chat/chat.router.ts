@@ -20,6 +20,7 @@ export const chatRouter = express.Router();
 chatRouter.use(connectionRequired);
 
 chatRouter.get('/new', chatController.newChat)
+chatRouter.get('/list', isChatOwner, chatController.list)
 chatRouter.get('/{:id}', isChatOwner,  chatController.chat);
 chatRouter.post('/send/:id', isChatOwner , urlencoded(), validateBody(Prompt) ,chatController.sendPrompt);
 chatRouter.get('/query/:id', isChatOwner,  chatController.query)

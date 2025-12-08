@@ -36,13 +36,18 @@ type GenerationConfig = CallSettings & Prompt & {
     onFinish?: StreamTextOnFinishCallback<ToolSet>;
 }
 
-
-
-export interface Chat {
+export interface ChatInfo{
   _id?: ObjectId;
   userId: ObjectId;
   title: string;
   creationDate: Date;
   lastModificationDate: Date;
+  messageCount: number;
+}
+
+export interface Chat extends ChatInfo{
+
   messages: ModelMessage[];
 }
+
+

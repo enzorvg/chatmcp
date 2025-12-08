@@ -85,7 +85,13 @@ class ChatController {
         res.send(ChatDisplay({id , title}));
     }
 
+    public async list(req: Request, res: Response): Promise<void> {
+        const user = userController.getUserFromSession(req);
+        const list = await chatRepository.aggregateByUserId(idAsString(user._id))
+        console.log(list)
 
+        res.json(list);
+    }
 }
 
 export const chatController = new ChatController();

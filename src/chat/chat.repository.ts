@@ -1,7 +1,7 @@
 import { ObjectId } from 'bson'
 ;
 import { mongodb } from '../services/mongo';
-import { Chat } from './chat';
+import { Chat, ChatInfo } from './chat';
 import { ModelMessage } from 'ai';
 import { valkey } from '../services/valkey';
 // export class ChatRepository1<Message> {
@@ -62,7 +62,8 @@ class ChatRepository {
             title: "Nouvelle conversation",
             creationDate: now,
             lastModificationDate: now,
-            messages: []
+            messages: [],
+            messageCount:0
         };
 
         await this.collection.insertOne(chat);
@@ -134,6 +135,30 @@ class ChatRepository {
         return chat !== null;
     }
 
+    async aggregateByUserId(userId: string): Promise<ChatInfo[]> {
+        const userObjectId = new ObjectId(userId);
+
+        const pipeline = [
+            { $match: { userId: userObjectId } },
+            { $sort: { lastModificationDate: -1 } },
+              {
+                $project: {
+                    _id: 1,
+                    userId: 1,
+                    title: 1,
+                    creationDate: 1,
+                    lastModificationDate: 1,
+                    messageCount: { $size: { $ifNull: ["$messages", []] } }
+                }
+            
+            }
+        ];
+
+        const search = this.collection.aggregate<ChatInfo>(pipeline);
+        const results = await search.toArray();
+        return results
+    }
+
      
 
 
@@ -166,6 +191,8 @@ async function readFromCache(chatId: string): Promise<Chat | undefined> {
     });
     return chat as Chat;
 }
+
+
 
 
 export const chatRepository = new ChatRepository();
