@@ -11,13 +11,21 @@ function formatDate(date?: Date): string {
 }
 
 
-function ChatCount(props: { user: User, chatInfos: ChatInfo[] }): JSX.Element {
+export function ChatCount(props: { user: User, chatInfos: ChatInfo[] , searchText: string}): JSX.Element {
     const chat = props.chatInfos.length
 
     return (
-        <NavBar user={props.user}>
+          <div id="chat-count" hx-swap-oob="true">
             <p>{chat} conversations</p>
-        </NavBar>
+             <button
+              hx-get="/chat/searchForm"
+              hx-target="this"
+              hx-swap="outerHTML"
+              type="button"
+                >
+                Rechercher
+            </button>
+          </div>
     )
 }
 
@@ -69,6 +77,7 @@ export function ChatList(props: {
   chatInfos: ChatInfo[];
   page: number;
   totalCount: number;
+  searchText: string;
 }): JSX.Element {
   if (!props.chatInfos || props.chatInfos.length === 0) {
     return <div>Aucune conversation</div>;
@@ -77,17 +86,16 @@ export function ChatList(props: {
   const suivante = props.page * pageSize < props.totalCount;
 
    return (
-    <section>
+    <section class="chat-list">
       {props.chatInfos.map((ci) => (
         <ChatListItem info={ci}></ChatListItem>
       ))}
       {suivante && (
         <a
-          href={`/chat/list?page=${props.page + 1}`}
-          hx-get={`/chat/list?page=${props.page + 1}`}
+          href={`/chat/list?page=${props.page + 1}&searchText=${encodeURIComponent(props.searchText)}`}
+          hx-get={`/chat/list?page=${props.page + 1}&searchText=${encodeURIComponent(props.searchText)}`}
           hx-swap="outerHTML"
           hx-target="this"
-          className="load-more"
         >
           Charger plus
         </a>
@@ -98,20 +106,24 @@ export function ChatList(props: {
 
 
 
-export function ChatListPage(props: { user: User, chatInfos: ChatInfo[], count: number, page: number;}): JSX.Element {
+export function ChatListPage(props: { user: User, chatInfos: ChatInfo[], count: number, page: number, searchText: string}): JSX.Element {
   return (
     <>
         <BaseView title="ChatMCP" head={ <><link rel="stylesheet" href="/css/chat.css"></link><link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/katex.min.css" rel="stylesheet" /><link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/default-dark.css"
                 media="(prefers-color-scheme: dark)" rel="stylesheet" /><link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/default-light.css"
                     media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)" rel="stylesheet" /><script src="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/render-markdown.js" type="module"></script><script src="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/js/autosize-textarea.js" type="module"></script></>}>
                         
-        </BaseView>
-        <ChatCount user={props.user} chatInfos={props.chatInfos} />
+        
+        <NavBar user={props.user}>
+          <ChatCount user={props.user} chatInfos={props.chatInfos} searchText={props.searchText}/>
+        </NavBar>
         <ChatList
         chatInfos={props.chatInfos}
         page={props.page}
         totalCount={props.count}
+        searchText={props.searchText}
       />
+      </BaseView>
     </>
   );
 }

@@ -6,7 +6,8 @@ import { userController } from '../user/user.controller';
 import { idAsString } from '../utils/id-as-string';
 import { ChatDisplay, ChatTitleEdit } from './views/chat-title';
 import { chatRepository } from './chat.repository';
-import { ChatList, ChatListPage } from './views/chat-list-page';
+import { ChatCount, ChatList, ChatListPage } from './views/chat-list-page';
+import { ChatSearchForm } from './views/chat-search-form';
 
 class ChatController {
 
@@ -92,32 +93,40 @@ class ChatController {
             return;
         }
         let page = Number(req.query.page);
-        if (!page || page < 1) page = 1;
+        const searchText = typeof req.query.searchText === "string" ? req.query.searchText : "";
 
+        console.log(searchText)
+
+         if (!page || page < 1) page = 1;
         const pageSize = 5;
-
         const { count, chatInfos } = await chatRepository.aggregateByUserId(
             idAsString(user._id),
             pageSize,
-            page
+            page,
+            searchText
         );
-
         const isHtmx = req.headers["hx-request"] !== undefined;
-
-        if (isHtmx) {
-            res.send(ChatList({ chatInfos, page, totalCount: count }));
-            return;
+       if (isHtmx) {
+        const listHtml = await ChatList({ chatInfos, page, totalCount: count, searchText });
+        const countHtml = await ChatCount({ user, chatInfos , searchText});
+        res.send(listHtml + countHtml);
+        return;
         }
-
         res.send(
             ChatListPage({
                 user,
                 chatInfos,
                 count,
-                page
+                page,
+                searchText
             })
         );
     }
+
+    public async searchForm(req: Request, res: Response): Promise<void> {
+        console.log("test")
+    res.send(ChatSearchForm());
+}
 }
 
 export const chatController = new ChatController();

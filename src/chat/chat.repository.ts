@@ -138,12 +138,22 @@ class ChatRepository {
     async aggregateByUserId(
     userId: string,
     pageSize: number,
-    page: number
+    page: number,
+    searchText: string,
     ): Promise<{ count: number; chatInfos: ChatInfo[] }> {
         const userObjectId = new ObjectId(userId);
         const skip = (page - 1) * pageSize;
+        
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const match : any = { userId: userObjectId };
+
+        if (searchText && searchText.trim() !== "") {
+            match.title = { $regex: searchText, $options: "i" };
+        }
+
+
         const pipeline = [
-            { $match: { userId: userObjectId } },
+            { $match: match },
 
             {
             $facet: {
