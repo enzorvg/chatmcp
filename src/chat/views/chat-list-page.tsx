@@ -29,7 +29,7 @@ export function ChatCount(props: { user: User, chatInfos: ChatInfo[] , searchTex
     )
 }
 
-function ChatListItem(props: { info: ChatInfo }): JSX.Element {
+function ChatListItem(props: { info: ChatInfo}): JSX.Element {
   const id = props.info._id ? props.info._id.toHexString() : "";
   const messageCount = typeof props.info.messageCount === "number" ? props.info.messageCount : 0;
 
@@ -66,7 +66,15 @@ function ChatListItem(props: { info: ChatInfo }): JSX.Element {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
             {messageCount} message{messageCount > 1 ? "s" : ""}
-            <button type="button"><i class="fa-solid fa-trash"></i></button>
+            <button
+                type="button"
+                hx-delete={`/chat/delete/${id}`}
+                hx-confirm="Voulez-vous vraiment supprimer cette conversation ?"
+                hx-target="closest article"
+                hx-swap="outerHTML"
+              >
+              <i class="fa-solid fa-trash"></i>
+            </button>
         </div>
     </div>
     </article>

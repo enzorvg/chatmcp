@@ -189,6 +189,11 @@ class ChatRepository {
     }
 
 
+    async delete(chatId: string): Promise<boolean>{
+        return await deleteFromCache(chatId)
+    }
+
+
      
 
 
@@ -220,6 +225,26 @@ async function readFromCache(chatId: string): Promise<Chat | undefined> {
         return value;
     });
     return chat as Chat;
+}
+
+async function deleteFromCache(chatId: string): Promise<boolean> {
+    const key = `chat:${chatId}`;
+    const chat = await valkey.get(key);
+
+    if(!chat){
+        throw new Error("Impossible de supprimer ce chat, il n'existe pas.")
+    }
+    console.log(`Suppression des donnée concernant le chatId: ${chatId}`)
+    
+    const result = await valkey.del(key); 
+    let bool = true;
+    if (result === 1) {
+        console.log(`Cache supprimé pour la clé ${key}`);
+    } else {
+        bool = false
+        console.warn(`deleteFromCache : échec de suppression pour ${key}`);
+    }
+    return bool
 }
 
 

@@ -126,7 +126,26 @@ class ChatController {
     public async searchForm(req: Request, res: Response): Promise<void> {
         console.log("test")
     res.send(ChatSearchForm());
-}
+    }
+
+    public async delete(req: Request, res: Response): Promise<void> {
+        const chatId = req.params.id;
+
+
+        try {
+            const deleted = await chatRepository.delete(chatId);
+
+            if (deleted) {
+                res.sendStatus(200);
+            } else {
+                res.sendStatus(204);
+            }
+        } catch (err) {
+            console.error("Erreur delete:", err);
+            res.sendStatus(204);
+        }
+    }
+
 }
 
 export const chatController = new ChatController();
