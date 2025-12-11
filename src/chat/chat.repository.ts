@@ -135,29 +135,49 @@ class ChatRepository {
         return chat !== null;
     }
 
-    async aggregateByUserId(userId: string): Promise<ChatInfo[]> {
+    async aggregateByUserId(
+    userId: string,
+    pageSize: number,
+    page: number
+    ): Promise<{ count: number; chatInfos: ChatInfo[] }> {
         const userObjectId = new ObjectId(userId);
-
+        const skip = (page - 1) * pageSize;
         const pipeline = [
             { $match: { userId: userObjectId } },
-            { $sort: { lastModificationDate: -1 } },
-              {
-                $project: {
+
+            {
+            $facet: {
+                chats: [
+                { $sort: { lastModificationDate: -1 } },
+                { $skip: skip },
+                { $limit: pageSize },
+                {
+                    $project: {
                     _id: 1,
-                    userId: 1,
                     title: 1,
                     creationDate: 1,
                     lastModificationDate: 1,
-                    messageCount: { $size: { $ifNull: ["$messages", []] } }
+                    messageCount: 1
+                    }
                 }
-            
+                ],
+
+                counts: [
+                { $count: "count" }
+                ]
+            }
             }
         ];
 
-        const search = this.collection.aggregate<ChatInfo>(pipeline);
-        const results = await search.toArray();
-        return results
+        const results = await this.collection.aggregate(pipeline).toArray();
+        const facet = results[0];
+
+        return {
+            count: facet.counts[0]?.count ?? 0,
+            chatInfos: facet.chats ?? []
+        };
     }
+
 
      
 

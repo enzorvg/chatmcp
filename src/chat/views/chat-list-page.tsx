@@ -65,23 +65,40 @@ function ChatListItem(props: { info: ChatInfo }): JSX.Element {
   );
 }
 
-function ChatList(props: { chatInfos: ChatInfo[] }): JSX.Element {
+export function ChatList(props: {
+  chatInfos: ChatInfo[];
+  page: number;
+  totalCount: number;
+}): JSX.Element {
   if (!props.chatInfos || props.chatInfos.length === 0) {
     return <div>Aucune conversation</div>;
   }
+  const pageSize = 5;
+  const suivante = props.page * pageSize < props.totalCount;
 
    return (
     <section>
       {props.chatInfos.map((ci) => (
         <ChatListItem info={ci}></ChatListItem>
       ))}
+      {suivante && (
+        <a
+          href={`/chat/list?page=${props.page + 1}`}
+          hx-get={`/chat/list?page=${props.page + 1}`}
+          hx-swap="outerHTML"
+          hx-target="this"
+          className="load-more"
+        >
+          Charger plus
+        </a>
+      )}
     </section>
   );
 }
 
-export function ChatListPage(props: { user: User, chatInfos: ChatInfo[] }): JSX.Element {
-  console.dir(props, { depth: null });
 
+
+export function ChatListPage(props: { user: User, chatInfos: ChatInfo[], count: number, page: number;}): JSX.Element {
   return (
     <>
         <BaseView title="ChatMCP" head={ <><link rel="stylesheet" href="/css/chat.css"></link><link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/katex.min.css" rel="stylesheet" /><link href="https://iut-info.univ-reims.fr/users/nourrit/chatmcp/css/default-dark.css"
@@ -90,12 +107,13 @@ export function ChatListPage(props: { user: User, chatInfos: ChatInfo[] }): JSX.
                         
         </BaseView>
         <ChatCount user={props.user} chatInfos={props.chatInfos} />
-        <div class="container">
-        <ChatList chatInfos={props.chatInfos} />
-        </div>
+        <ChatList
+        chatInfos={props.chatInfos}
+        page={props.page}
+        totalCount={props.count}
+      />
     </>
   );
 }
-
 
 

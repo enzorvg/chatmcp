@@ -10,8 +10,6 @@ p,li,ul,code{
     font-size : 15px;
 }
 
-
-
 .chat-page {
     height: 100vh;       
     display: flex;

@@ -6,8 +6,7 @@ import { userController } from '../user/user.controller';
 import { idAsString } from '../utils/id-as-string';
 import { ChatDisplay, ChatTitleEdit } from './views/chat-title';
 import { chatRepository } from './chat.repository';
-import { ChatListPage } from './views/chat-list-page';
-import { ChatInfo } from './chat';
+import { ChatList, ChatListPage } from './views/chat-list-page';
 
 class ChatController {
 
@@ -43,13 +42,12 @@ class ChatController {
         const idChat = req.params.id as string;
         const user = userController.getUserFromSession(req);
         const chatModel = await ChatModel.create(idAsString(user._id),idChat);
-        const useTool = req.query.useTools;
         let notifications = "";
         const toolCallNotification = (toolName: string) => {
             const notification = `\`\`\`Notification d'outil : ${toolName}\`\`\``;
             notifications += notification + '\n';
         };
-        chatModel.useTools = useTool == "on";
+    
         const answer = await chatModel.fetchAnswer(toolCallNotification);
         const response = notifications + '\n' + answer;
         const safeAnswer = response.replace(/\n/g, 'RENDER-MD-LF');
@@ -89,10 +87,36 @@ class ChatController {
 
     public async list(req: Request, res: Response): Promise<void> {
         const user = userController.getUserFromSession(req);
-        const chatInfos: ChatInfo[] = await chatRepository.aggregateByUserId(idAsString(user._id));
-        console.log(chatInfos)
+        if (!user) {
+            res.redirect("/login");
+            return;
+        }
+        let page = Number(req.query.page);
+        if (!page || page < 1) page = 1;
 
-        res.send(ChatListPage({user,chatInfos}));
+        const pageSize = 5;
+
+        const { count, chatInfos } = await chatRepository.aggregateByUserId(
+            idAsString(user._id),
+            pageSize,
+            page
+        );
+
+        const isHtmx = req.headers["hx-request"] !== undefined;
+
+        if (isHtmx) {
+            res.send(ChatList({ chatInfos, page, totalCount: count }));
+            return;
+        }
+
+        res.send(
+            ChatListPage({
+                user,
+                chatInfos,
+                count,
+                page
+            })
+        );
     }
 }
 

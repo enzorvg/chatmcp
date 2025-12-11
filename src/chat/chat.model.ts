@@ -1,18 +1,15 @@
 import { google } from '@ai-sdk/google';
 import { generateText, stepCountIs, StepResult, ToolSet } from 'ai';
 import { chatRepository } from './chat.repository';
-import { MCPClients } from '../services/mcp.clients';
 import { Chat } from './chat';
 
-const MODEL_NAME = 'gemini-2.5-flash';
+const MODEL_NAME = 'gemma-3-27b-it';
 const model = google(MODEL_NAME);
 
 export class ChatModel {
     _chatId: string;
     private static _tools: ToolSet | null = null;
-    private static _osmServertools : ToolSet | null = null;
 
-    public useTools : boolean = true ;
 
 
     static async create(userId: string, chatId?: string): Promise<ChatModel> {
@@ -40,7 +37,6 @@ export class ChatModel {
     return {
             model,
             messages: (await chatRepository.find(this._chatId)).messages,
-            tools: this.useTools ? MCPClients.tools : {},
             stopWhen: stepCountIs(10),
             onStepFinish: (result: StepResult<ToolSet>) => {
                 if (toolCallNotification && result.dynamicToolCalls) {
