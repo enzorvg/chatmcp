@@ -9,6 +9,10 @@ export function HomeView(props: { title: string }):JSX.Element {
             <button hx-get="/time">
                     Heure            
             </button>
+
+            <button>
+                <a href="/discuss">Discussion</a> 
+            </button>
             </div>
     </BaseView>);
 }

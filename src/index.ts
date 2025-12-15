@@ -8,17 +8,26 @@ import { UserRouter } from './user/user.router';
 import session from 'express-session';
 import { connectionRequired } from './user/user.middleware';
 import { valkeyStore } from './services/valkey';
+import { discussRouter } from './discuss/discuss.router';
+import { DiscussServer } from './discuss/discuss.server';
+import { createServer } from 'http';
 
 
 
 const app = express();
+const httpServer = createServer(app);
 
-app.use(session({
+const sessionMiddleware = session({
     secret: 'cc46091749e55f33fe4046b9c8855a13',
     saveUninitialized: false,
     resave: false,
     store: valkeyStore
-}));
+});
+
+app.use(sessionMiddleware);
+DiscussServer.create(httpServer, sessionMiddleware);
+
+
 const port = process.env.PORT;
 app.use(express.static('public'));
 
@@ -35,6 +44,8 @@ app.get('/', (req: Request, res: Response) => {
 app.use("/chat", connectionRequired, chatRouter);
 
 app.use('/user', UserRouter);
+
+app.use('/discuss', discussRouter)
 
 app.get('/time', connectionRequired, (req: Request, res: Response) => {
     const date = new Date;
@@ -63,7 +74,7 @@ async function startServer() {
     await MCPClients.connectAll();
     console.log('MCP CONNECTEE');
 
-    app.listen(port, () => {
+    httpServer.listen(port, () => {
       console.log(`Serveur démarré : http://localhost:${port}`);
     });
   } catch (error) {
