@@ -108,7 +108,7 @@ class ChatController {
         const isHtmx = req.headers["hx-request"] !== undefined;
        if (isHtmx) {
         const listHtml = await ChatList({ chatInfos, page, totalCount: count, searchText });
-        const countHtml = await ChatCount({ user, chatInfos , searchText});
+        const countHtml = await ChatCount({ user, chatInfos , searchText , totalCount: count});
         res.send(listHtml + countHtml);
         return;
         }
@@ -124,21 +124,32 @@ class ChatController {
     }
 
     public async searchForm(req: Request, res: Response): Promise<void> {
-        console.log("test")
     res.send(ChatSearchForm());
     }
 
     public async delete(req: Request, res: Response): Promise<void> {
         const chatId = req.params.id;
-
+        const user = userController.getUserFromSession(req);
 
         try {
             const deleted = await chatRepository.delete(chatId);
+            const searchText = typeof req.query.searchText === "string" ? req.query.searchText : "";
+            let page = Number(req.query.page);
 
+             if (!page || page < 1) page = 1;
+            const pageSize = 5;
+            const { count, chatInfos } = await chatRepository.aggregateByUserId(
+                idAsString(user._id),
+                pageSize,
+                page,
+                searchText
+                );
             if (deleted) {
-                res.sendStatus(200);
+                const listHtml = await ChatList({ chatInfos, page, totalCount: count, searchText });
+                const countHtml = await ChatCount({ user, chatInfos , searchText , totalCount: count});
+                res.send(listHtml + countHtml);
             } else {
-                res.sendStatus(204);
+                res.sendStatus(404);
             }
         } catch (err) {
             console.error("Erreur delete:", err);

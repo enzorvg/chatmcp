@@ -142,15 +142,18 @@ class ChatRepository {
     searchText: string,
     ): Promise<{ count: number; chatInfos: ChatInfo[] }> {
         const userObjectId = new ObjectId(userId);
-        const skip = (page - 1) * pageSize;
-        
+        let skip = (page - 1) * pageSize;
+
+        if(skip < 0)
+        {
+            skip = 0
+        }
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const match : any = { userId: userObjectId };
 
         if (searchText && searchText.trim() !== "") {
             match.title = { $regex: searchText, $options: "i" };
         }
-
 
         const pipeline = [
             { $match: match },
@@ -181,7 +184,7 @@ class ChatRepository {
 
         const results = await this.collection.aggregate(pipeline).toArray();
         const facet = results[0];
-
+        console.log(facet.counts[0]?.count ?? 0)
         return {
             count: facet.counts[0]?.count ?? 0,
             chatInfos: facet.chats ?? []
@@ -190,7 +193,19 @@ class ChatRepository {
 
 
     async delete(chatId: string): Promise<boolean>{
-        return await deleteFromCache(chatId)
+        const _id = new ObjectId(chatId)
+        const result = await this.collection.deleteOne(
+            { _id: _id },
+        )
+        await deleteFromCache(chatId)
+        let bool = true;
+        console.log("resultat : " , result.deletedCount)
+        if (result.deletedCount != 1){
+            bool = false
+            throw new Error("Erreur lors de la suppression du chat") 
+        }   
+        return bool
+
     }
 
 
@@ -229,15 +244,9 @@ async function readFromCache(chatId: string): Promise<Chat | undefined> {
 
 async function deleteFromCache(chatId: string): Promise<boolean> {
     const key = `chat:${chatId}`;
-    const chat = await valkey.get(key);
-
-    if(!chat){
-        throw new Error("Impossible de supprimer ce chat, il n'existe pas.")
-    }
-    console.log(`Suppression des donnée concernant le chatId: ${chatId}`)
-    
     const result = await valkey.del(key); 
     let bool = true;
+    console.log(`Suppression des donnée concernant le chatId: ${chatId}`)
     if (result === 1) {
         console.log(`Cache supprimé pour la clé ${key}`);
     } else {

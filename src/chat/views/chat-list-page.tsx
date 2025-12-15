@@ -11,12 +11,11 @@ function formatDate(date?: Date): string {
 }
 
 
-export function ChatCount(props: { user: User, chatInfos: ChatInfo[] , searchText: string}): JSX.Element {
-    const chat = props.chatInfos.length
-
+export function ChatCount(props: { user: User, chatInfos: ChatInfo[] , searchText: string, totalCount: number}): JSX.Element {
+    
     return (
           <div id="chat-count" hx-swap-oob="true">
-            <p>{chat} conversations</p>
+            <p>{props.totalCount} conversations</p>
              <button
               hx-get="/chat/searchForm"
               hx-target="this"
@@ -70,7 +69,7 @@ function ChatListItem(props: { info: ChatInfo}): JSX.Element {
                 type="button"
                 hx-delete={`/chat/delete/${id}`}
                 hx-confirm="Voulez-vous vraiment supprimer cette conversation ?"
-                hx-target="closest article"
+                hx-target="section.chat-list"
                 hx-swap="outerHTML"
               >
               <i class="fa-solid fa-trash"></i>
@@ -87,7 +86,7 @@ export function ChatList(props: {
   totalCount: number;
   searchText: string;
 }): JSX.Element {
-  if (!props.chatInfos || props.chatInfos.length === 0) {
+  if (props.totalCount == 0) {
     return <div>Aucune conversation</div>;
   }
   const pageSize = 5;
@@ -100,7 +99,6 @@ export function ChatList(props: {
       ))}
       {suivante && (
         <a
-          href={`/chat/list?page=${props.page + 1}&searchText=${encodeURIComponent(props.searchText)}`}
           hx-get={`/chat/list?page=${props.page + 1}&searchText=${encodeURIComponent(props.searchText)}`}
           hx-swap="outerHTML"
           hx-target="this"
@@ -123,7 +121,7 @@ export function ChatListPage(props: { user: User, chatInfos: ChatInfo[], count: 
                         
         
         <NavBar user={props.user}>
-          <ChatCount user={props.user} chatInfos={props.chatInfos} searchText={props.searchText}/>
+          <ChatCount user={props.user} chatInfos={props.chatInfos} searchText={props.searchText} totalCount={props.count}/>
         </NavBar>
         <ChatList
         chatInfos={props.chatInfos}
