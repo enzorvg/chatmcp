@@ -33,7 +33,7 @@ export function DiscussView(props: { user: User }): JSX.Element {
                               class="autosize-textarea"
                           ></textarea>
 
-                          <button id="send">Envoyer</button>
+                          <button id="send" type="button">Envoyer</button>
                       </form>
                   </div>
               </div>
