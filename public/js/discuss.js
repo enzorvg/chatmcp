@@ -19,7 +19,7 @@ socket.on("info", (message) => {
 
 socket.on("message", (message) => {
     console.log(message);
-
+    message = JSON.parse(message)
     const chat = document.getElementById("chat");
     if (!chat) return;
 

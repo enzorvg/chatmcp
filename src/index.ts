@@ -28,7 +28,7 @@ app.use(sessionMiddleware);
 DiscussServer.create(httpServer, sessionMiddleware);
 
 
-const port = process.env.PORT;
+const port = process.argv[2] ?? process.env.PORT;
 app.use(express.static('public'));
 
 
